@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.3](https://github.com/lupusbytes/vpn-rtorrent-flood/compare/rtorrent@v2.1.2...rtorrent@v2.1.3) (2026-12-04)
+
+
+### Upgrades
+
+* **deps:** update alpine docker tag to v3.25.0 ([8036add](https://github.com/lupusbytes/vpn-rtorrent-flood/commit/8036add8d39134fdd8e3523613b95dfae3dff1d2))
+
 ## [2.1.2](https://github.com/lupusbytes/vpn-rtorrent-flood/compare/rtorrent@v2.1.1...rtorrent@v2.1.2) (2026-11-08)
 
 
