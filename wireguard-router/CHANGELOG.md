@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.15](https://github.com/lupusbytes/vpn-rtorrent-flood/compare/wireguard-router@v1.5.14...wireguard-router@v1.5.15) (2026-12-04)
+
+
+### Upgrades
+
+* **deps:** update alpine docker tag to v3.25.0 ([8036add](https://github.com/lupusbytes/vpn-rtorrent-flood/commit/8036add8d39134fdd8e3523613b95dfae3dff1d2))
+
 ## [1.5.14](https://github.com/lupusbytes/vpn-rtorrent-flood/compare/wireguard-router@v1.5.13...wireguard-router@v1.5.14) (2026-11-07)
 
 
