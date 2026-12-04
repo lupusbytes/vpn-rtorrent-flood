@@ -1,4 +1,4 @@
-FROM alpine:3.24.4 AS build
+FROM alpine:3.25.0 AS build
 ARG VERSION=0.16.25
 
 RUN apk add --no-cache \
@@ -41,7 +41,7 @@ RUN wget -O /tmp/rtorrent.tar.gz "https://github.com/rakshasa/rtorrent/archive/r
     && make install
 
 # Final stage/image (minimal rtorrent runtime)
-FROM alpine:3.24.4
+FROM alpine:3.25.0
 
 ENV USER=rtorrent
 ENV PUID=1000

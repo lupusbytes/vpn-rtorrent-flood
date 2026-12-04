@@ -1,4 +1,4 @@
-FROM alpine:3.24.4
+FROM alpine:3.25.0
 
 ENV DNS_SERVERS=1.1.1.1
 
