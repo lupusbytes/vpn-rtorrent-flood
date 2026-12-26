@@ -1,0 +1,18 @@
+name: Build wireguard-router Docker image
+
+on:
+  push:
+    branches: [ "main" ]
+    tags: [ 'wireguard-router@v*.*.*' ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  docker:
+    uses: ./.github/workflows/docker-build.yml
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    with:
+      image: wireguard-router

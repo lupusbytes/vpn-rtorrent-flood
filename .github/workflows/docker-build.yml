@@ -1,0 +1,58 @@
+name: Build Docker image
+
+# Shared by the docker-*.yml workflows, which decide when each image is built
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: Name of the image, which is also its directory and release tag prefix
+        type: string
+        required: true
+
+jobs:
+  # Builds each platform on a native runner and combines them into one image
+  build:
+    uses: docker/github-builder/.github/workflows/build.yml@v1
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    with:
+      output: image
+      push: ${{ github.event_name != 'pull_request' }}
+      context: ${{ inputs.image }}
+      platforms: linux/amd64,linux/arm64
+      meta-images: ghcr.io/${{ github.repository_owner }}/${{ inputs.image }}
+      meta-tags: |
+        type=match,pattern=${{ inputs.image }}@v(\d+\.\d+\.\d+),group=1
+        type=ref,event=branch
+    secrets:
+      registry-auths: |
+        - registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+  sign:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+      id-token: write
+
+    steps:
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v4.1.4
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Sign the published Docker image
+        env:
+          IMAGE: ghcr.io/${{ github.repository_owner }}/${{ inputs.image }}
+          DIGEST: ${{ needs.build.outputs.digest }}
+        run: cosign sign --yes "${IMAGE}@${DIGEST}"
