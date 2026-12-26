@@ -49,13 +49,13 @@ jobs:
             type=match,pattern=rtorrent@v(\d+\.\d+\.\d+),group=1
             type=ref,event=branch
 
-      - name: Build and push Docker image
-        if: github.event_name != 'pull_request'
+      - name: Build Docker image
         id: build-and-push
         uses: docker/build-push-action@v7
         with:
           context: ./rtorrent
-          platforms: linux/amd64, linux/arm64
+          # Emulated arm64 builds take 40+ minutes, so pull requests only build amd64
+          platforms: ${{ github.event_name == 'pull_request' && 'linux/amd64' || 'linux/amd64, linux/arm64' }}
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
 

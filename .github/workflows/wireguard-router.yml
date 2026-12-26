@@ -49,8 +49,7 @@ jobs:
             type=match,pattern=wireguard-router@v(\d+\.\d+\.\d+),group=1
             type=ref,event=branch
 
-      - name: Build and push Docker image
-        if: github.event_name != 'pull_request'
+      - name: Build Docker image
         id: build-and-push
         uses: docker/build-push-action@v7
         with:
