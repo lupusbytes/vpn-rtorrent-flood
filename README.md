@@ -112,6 +112,11 @@ Being connectable means that you can share data with everyone (be it seeding, or
 Two unconnectable peers will not be able to communicate with one another.
 Being connectable is not strictly necessary, but it is highly recommended. You can still download and (somewhat) seed while being unconnectable.
 
+Any `DNS` setting in the wireguard config is ignored.
+To change the DNS servers of the router, set the `DNS_SERVERS` environment variable instead.
+The router _only_ uses them to resolve the `Endpoint` from the wireguard config, if it uses a hostname instead of an IP address.
+They are not used by rTorrent, which has its own `DNS_SERVERS` variable.
+
 ## rTorrent
 ### Image
 * `ghcr.io/lupusbytes/rtorrent`
