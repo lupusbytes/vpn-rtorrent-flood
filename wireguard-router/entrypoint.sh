@@ -7,8 +7,10 @@ if [ ! -f "/etc/wireguard/wg0.conf" ]; then
     exit 1
 fi
 
-echo "Setting DNS server(s) to $DNS_SERVERS"
-echo $DNS_SERVERS | tr ',' '\n' | while read server; do echo "nameserver $server"; done > /etc/resolv.conf
+if [ ! -z "$DNS_SERVERS" ]; then
+    echo "Setting DNS server(s) to $DNS_SERVERS"
+    echo $DNS_SERVERS | tr ',' '\n' | while read server; do echo "nameserver $server"; done > /etc/resolv.conf
+fi
 
 echo "Starting Wireguard $WG_IF"
 wg-quick up $WG_IF
