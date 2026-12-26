@@ -9,30 +9,79 @@ on:
         type: string
         required: true
 
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/${{ inputs.image }}
+
 jobs:
-  # Builds each platform on a native runner and combines them into one image
+  # Builds and tests each platform on a native runner, and then pushes it without a tag
   build:
-    uses: docker/github-builder/.github/workflows/build.yml@v1
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            # There is no ubuntu-latest-arm: https://github.com/orgs/community/discussions/149392
+            runner: ubuntu-26.04-arm
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
       packages: write
-      id-token: write
-    with:
-      output: image
-      push: ${{ github.event_name != 'pull_request' }}
-      context: ${{ inputs.image }}
-      platforms: linux/amd64,linux/arm64
-      meta-images: ghcr.io/${{ github.repository_owner }}/${{ inputs.image }}
-      meta-tags: |
-        type=match,pattern=${{ inputs.image }}@v(\d+\.\d+\.\d+),group=1
-        type=ref,event=branch
-    secrets:
-      registry-auths: |
-        - registry: ghcr.io
+    outputs:
+      amd64: ${{ steps.digest.outputs.amd64 }}
+      arm64: ${{ steps.digest.outputs.arm64 }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ inputs.image }}
+          load: true
+          tags: ${{ env.IMAGE }}:test
+
+      - name: Test Docker image
+        run: |
+          shopt -s nullglob # Allow images without tests
+
+          for test in ${{ inputs.image }}/test/*.sh; do
+            echo "Running $test"
+            "$test" "$IMAGE:test"
+          done
+
+      - name: Login to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-  sign:
+      # Reuses the layers that were just built and tested
+      - name: Push Docker image
+        if: github.event_name != 'pull_request'
+        id: push
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ inputs.image }}
+          push: true
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true
+
+      - name: Save digest of the pushed image
+        if: github.event_name != 'pull_request'
+        id: digest
+        env:
+          ARCH: ${{ matrix.arch }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: echo "$ARCH=$DIGEST" >> "$GITHUB_OUTPUT"
+
+  # Combines the platforms into one tagged image, once all of them have succeeded
+  publish:
     if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
@@ -44,6 +93,9 @@ jobs:
       - name: Install cosign
         uses: sigstore/cosign-installer@v4.1.4
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
       - name: Login to GHCR
         uses: docker/login-action@v4
         with:
@@ -51,8 +103,31 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Extract tags for Docker
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=match,pattern=${{ inputs.image }}@v(\d+\.\d+\.\d+),group=1
+            type=ref,event=branch
+
+      - name: Publish Docker image with tags
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+          AMD64: ${{ needs.build.outputs.amd64 }}
+          ARM64: ${{ needs.build.outputs.arm64 }}
+        run: |
+          for tag in $TAGS; do
+            docker buildx imagetools create \
+              --tag "$tag" \
+              "$IMAGE@$AMD64" \
+              "$IMAGE@$ARM64"
+          done
+
       - name: Sign the published Docker image
         env:
-          IMAGE: ghcr.io/${{ github.repository_owner }}/${{ inputs.image }}
-          DIGEST: ${{ needs.build.outputs.digest }}
-        run: cosign sign --yes "${IMAGE}@${DIGEST}"
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          digest="$(docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{.Manifest.Digest}}')"
+          cosign sign --yes "$IMAGE@$digest"
