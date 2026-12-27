@@ -23,7 +23,6 @@ services:
     image: ghcr.io/lupusbytes/wireguard-router:latest
     cap_add:
       - NET_ADMIN
-      - SYS_MODULE
     environment:
       - PORTFORWARD_PORT=45000
       - PORTFORWARD_IPADDRESS=172.20.0.3
@@ -103,7 +102,6 @@ networks:
 ### Permissions
 When running a container based on this image, the follow system capabilities are nescessary:
 - `NET_ADMIN`
-- `SYS_MODULE`
 - `--sysctl net.ipv4.ip_forward=1`
 - `--sysctl net.ipv4.conf.all.src_valid_mark=1`
 
