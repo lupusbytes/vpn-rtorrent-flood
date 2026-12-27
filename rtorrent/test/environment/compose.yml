@@ -9,10 +9,6 @@ services:
       - DEFAULT_GATEWAY=${DEFAULT_GATEWAY:-}
     volumes:
       - data:/data
-    healthcheck:
-      test: test -S /data/rtorrent.sock
-      interval: 1s
-      retries: 30
 
 volumes:
   data:
