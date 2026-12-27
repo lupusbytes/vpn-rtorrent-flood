@@ -135,7 +135,7 @@ When running a container based on this image, the follow system capabilities are
 * `NET_ADMIN`
 
 ### Note
-When overriding the `DEFAULT_GATEWAY`, the Docker host's DNS servers may not be reachable. Use `DNS_SERVERS` to select a DNS server that is reachable through the tunnel.
+When overriding the `DEFAULT_GATEWAY`, also set `DNS_SERVERS` to a DNS server that is reachable through the tunnel. Otherwise the host's DNS servers are used, and lookups can bypass the VPN or fail.
 
 ## Flood
 ### Image
