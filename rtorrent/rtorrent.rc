@@ -16,6 +16,19 @@ method.insert = cfg.logfile,  private|const|string, (cat,(cfg.logs),"rtorrent-",
 method.insert = cfg.session,  private|const|string, (cat,(cfg.basedir),"session")
 method.insert = cfg.watch,    private|const|string, (cat,(cfg.basedir),"watch/")
 
+## Permissions of new files and folders
+#
+#   umask | user           | group          | others
+#   ------|----------------|----------------|---------------
+#   0007  | read and write | read and write | no access
+#   0027  | read and write | read           | no access
+#   0002  | read and write | read and write | read
+#   0022  | read and write | read           | read
+#   0077  | read and write | no access      | no access
+#   0000  | read and write | read and write | read and write
+#
+system.umask.set = 0007
+
 # Create directories
 execute.throw = sh, -c, (cat,\
     "mkdir -p \"",(cfg.download),"\" ",\
@@ -63,7 +76,6 @@ execute.nothrow = sh, -c, (cat, "echo >",\
 
 
 ## Other operational settings (check & adapt)
-system.umask.set = 0027
 system.cwd.set = (directory.default)
 network.http.dns_cache_timeout.set = 25
 schedule = monitor_diskspace, 15, 60, ((close_low_diskspace, 1000M))
