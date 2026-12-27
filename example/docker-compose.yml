@@ -24,8 +24,6 @@ services:
       - wireguard
     cap_add:
       - NET_ADMIN
-    logging:
-      driver: none
     volumes:
       - ./data:/data
     environment:
