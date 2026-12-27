@@ -123,7 +123,7 @@ They are not used by rTorrent, which has its own `DNS_SERVERS` variable.
 ### Environment variables
 * `PUID`: rTorrent user id (default `1000`)
 * `PGID`: rTorrent group id (default `1000`)
-* `INCOMING_PORT`: Port number for incoming connections (`network.port_range.set`, default `50000`)
+* `INCOMING_PORT`: Port number for incoming connections (`network.listen.port.set`, default `50000`)
 * `DEFAULT_GATEWAY`: Allows for overriding the default gateway. Intended to be used for redirecting traffic to a VPN gateway.
 * `DNS_SERVERS`: Comma seperated list of DNS servers to use.
 
