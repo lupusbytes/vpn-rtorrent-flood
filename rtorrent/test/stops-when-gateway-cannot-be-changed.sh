@@ -15,7 +15,7 @@ docker compose up --detach --wait
 export DEFAULT_GATEWAY=192.0.2.1 # 192.0.2.0/24 is reserved for documentation (RFC 5737), so there is never a server here
 
 if docker compose up --detach --wait; then
-    echo "FAIL: rTorrent starts without using the configured gateway"
+    echo "FAIL: rTorrent starts without using the configured gateway" >&2
     exit 1
 fi
 

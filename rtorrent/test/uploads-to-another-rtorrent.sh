@@ -18,7 +18,7 @@ docker compose cp file.torrent downloader:/data/watch/start/
 wait_for_file="until grep uploaded /data/downloads/file.txt; do sleep 1; done"
 
 if ! docker compose exec downloader timeout 60 sh -c "$wait_for_file"; then
-    echo "FAIL: The file was not uploaded to the other rTorrent"
+    echo "FAIL: The file was not uploaded to the other rTorrent" >&2
     exit 1
 fi
 

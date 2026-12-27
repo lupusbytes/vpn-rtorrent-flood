@@ -21,7 +21,7 @@ docker compose up --detach --wait
 owner="$(docker compose exec rtorrent stat -c %u:%g /data/rtorrent.sock)"
 
 if [ "$owner" != "1234:5678" ]; then
-    echo "FAIL: rTorrent runs as $owner instead of 1234:5678"
+    echo "FAIL: rTorrent runs as $owner instead of 1234:5678" >&2
     exit 1
 fi
 

@@ -19,7 +19,7 @@ docker compose exec wireguard ip link delete wg0
 
 # The client should not have internet anymore
 if docker compose exec client nc -z -w 4 1.1.1.1 443; then
-    echo "FAIL: The client can still reach the internet"
+    echo "FAIL: The client can still reach the internet" >&2
     exit 1
 fi
 

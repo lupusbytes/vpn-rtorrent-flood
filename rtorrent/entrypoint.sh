@@ -14,7 +14,7 @@ if [[ ! -z "$DEFAULT_GATEWAY" ]]; then
     echo "Changing default gateway from $OLD_DEFAULT_GATEWAY to $DEFAULT_GATEWAY"
 
     if ! route add default gw $DEFAULT_GATEWAY dev eth0; then
-        echo "Failed to change the default gateway. Is NET_ADMIN added, and is $DEFAULT_GATEWAY on the same network?"
+        echo "Failed to change the default gateway. Is NET_ADMIN added, and is $DEFAULT_GATEWAY on the same network?" >&2
         exit 1
     fi
 
