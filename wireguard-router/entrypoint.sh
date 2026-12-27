@@ -1,4 +1,6 @@
 #!/bin/sh
+set -e
+
 WAN_IF="eth1"
 WG_IF="wg0"
 
