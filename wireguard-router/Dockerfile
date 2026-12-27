@@ -12,7 +12,6 @@ RUN sed -i 's/cmd sysctl -q \(.*\?\)=\(.*\)/[[ "$(sysctl -n \1)" != "\2" ]] \&\&
 # DNS_SERVERS is used instead.
 RUN echo "resolvconf=NO" > /etc/resolvconf.conf
 
-VOLUME wireguard.conf /etc/wireguard/wg0.conf
 COPY entrypoint.sh /run/entrypoint.sh
 
 CMD /run/entrypoint.sh
