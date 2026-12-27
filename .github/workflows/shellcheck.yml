@@ -1,0 +1,24 @@
+name: ShellCheck
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # The images are based on Alpine, where sh is BusyBox
+      - name: Check entrypoints
+        run: shellcheck --shell=busybox --severity=warning */entrypoint.sh
+
+      - name: Check tests
+        run: shellcheck --severity=warning */test/*.sh
