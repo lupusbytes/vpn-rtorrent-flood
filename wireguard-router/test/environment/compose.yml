@@ -10,9 +10,6 @@ services:
       - net.ipv4.conf.all.src_valid_mark=1
     volumes:
       - ./${WG_CONFIG}:/etc/wireguard/wg0.conf
-    healthcheck:
-      test: ip link show wg0
-      interval: 1s
     networks:
       testnet:
         ipv4_address: 10.203.77.2
