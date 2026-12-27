@@ -1,5 +1,7 @@
 FROM alpine:3.25.1 AS build
-ARG VERSION=0.16.25
+# Also used for libtorrent, which is released together with rTorrent under the same version number
+# renovate: datasource=github-tags depName=rakshasa/rtorrent extractVersion=^v(?<version>.*)$
+ARG RTORRENT_VERSION=0.16.25
 
 RUN apk add --no-cache \
     autoconf \
@@ -16,9 +18,9 @@ RUN apk add --no-cache \
     zlib-dev
 
 # Build libtorrent (static, so it embeds into the rtorrent binary)
-RUN wget -O /tmp/libtorrent.tar.gz "https://github.com/rakshasa/libtorrent/archive/refs/tags/v${VERSION}.tar.gz" \
+RUN wget -O /tmp/libtorrent.tar.gz "https://github.com/rakshasa/libtorrent/archive/refs/tags/v${RTORRENT_VERSION}.tar.gz" \
     && tar -xzf /tmp/libtorrent.tar.gz -C /tmp \
-    && cd "/tmp/libtorrent-${VERSION}" \
+    && cd "/tmp/libtorrent-${RTORRENT_VERSION}" \
     && autoreconf -i \
     && ./configure \
         --prefix=/usr \
@@ -29,9 +31,9 @@ RUN wget -O /tmp/libtorrent.tar.gz "https://github.com/rakshasa/libtorrent/archi
     && make install
 
 # Build rtorrent
-RUN wget -O /tmp/rtorrent.tar.gz "https://github.com/rakshasa/rtorrent/archive/refs/tags/v${VERSION}.tar.gz" \
+RUN wget -O /tmp/rtorrent.tar.gz "https://github.com/rakshasa/rtorrent/archive/refs/tags/v${RTORRENT_VERSION}.tar.gz" \
     && tar -xzf /tmp/rtorrent.tar.gz -C /tmp \
-    && cd "/tmp/rtorrent-${VERSION}" \
+    && cd "/tmp/rtorrent-${RTORRENT_VERSION}" \
     && autoreconf -i \
     && ./configure \
         --prefix=/usr \
