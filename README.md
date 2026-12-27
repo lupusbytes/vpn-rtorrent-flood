@@ -30,6 +30,7 @@ services:
     volumes:
       - ./wgtorrent.conf:/etc/wireguard/wg0.conf
     sysctls:
+      - net.ipv4.ip_forward=1
       - net.ipv4.conf.all.src_valid_mark=1
     restart: always
     networks:
@@ -103,6 +104,7 @@ networks:
 When running a container based on this image, the follow system capabilities are nescessary:
 - `NET_ADMIN`
 - `SYS_MODULE`
+- `--sysctl net.ipv4.ip_forward=1`
 - `--sysctl net.ipv4.conf.all.src_valid_mark=1`
 
 ### Note
