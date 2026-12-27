@@ -12,7 +12,12 @@ fi
 if [[ ! -z "$DEFAULT_GATEWAY" ]]; then
     OLD_DEFAULT_GATEWAY="$(ip route show default | awk '/default/ {print $3}')"
     echo "Changing default gateway from $OLD_DEFAULT_GATEWAY to $DEFAULT_GATEWAY"
-    route add default gw $DEFAULT_GATEWAY dev eth0
+
+    if ! route add default gw $DEFAULT_GATEWAY dev eth0; then
+        echo "Failed to change the default gateway. Is NET_ADMIN added, and is $DEFAULT_GATEWAY on the same network?"
+        exit 1
+    fi
+
     route del default gw $OLD_DEFAULT_GATEWAY dev eth0
 fi
 
