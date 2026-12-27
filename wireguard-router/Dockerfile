@@ -14,4 +14,7 @@ RUN echo "resolvconf=NO" > /etc/resolvconf.conf
 
 COPY entrypoint.sh /run/entrypoint.sh
 
+# Healthy when the tunnel exists. Checks every second during startup, and then every 30 seconds.
+HEALTHCHECK --start-period=30s --start-interval=1s CMD ip link show wg0
+
 CMD /run/entrypoint.sh
