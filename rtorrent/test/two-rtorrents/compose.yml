@@ -1,0 +1,45 @@
+name: two-rtorrents-test
+
+x-rtorrent: &rtorrent
+  image: ${IMAGE}
+  # Look for new torrents every second, instead of every 10 seconds, to make the test faster
+  entrypoint:
+    - sh
+    - -c
+    - |
+      sed -i "s/watch_start, 10, 10/watch_start, 1, 1/" /etc/rtorrent/rtorrent.rc
+      exec /run/entrypoint.sh
+  healthcheck:
+    test: test -S /data/rtorrent.sock
+    interval: 1s
+    retries: 30
+
+services:
+  uploader:
+    <<: *rtorrent
+    networks:
+      testnet:
+        ipv4_address: 10.203.78.2
+
+  downloader:
+    <<: *rtorrent
+    networks:
+      testnet:
+        ipv4_address: 10.203.78.3
+
+  # Tells both of them where to find each other, by always giving the same answer
+  tracker:
+    image: busybox:1.38
+    command: httpd -f -h /tracker
+    volumes:
+      - ./tracker:/tracker
+    networks:
+      testnet:
+        ipv4_address: 10.203.78.4
+
+networks:
+  testnet:
+    ipam:
+      config:
+        # Arbitrary private range, chosen to not overlap with common network ranges
+        - subnet: 10.203.78.0/29
