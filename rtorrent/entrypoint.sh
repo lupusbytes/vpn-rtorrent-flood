@@ -5,6 +5,8 @@ rm -rf /data/session/rtorrent.lock /data/session/rtorrent.pid
 if [[ ! -z "$DNS_SERVERS" ]]; then
     echo "Setting DNS server(s) to $DNS_SERVERS"
     echo $DNS_SERVERS | tr ',' '\n' | while read server; do echo "nameserver $server"; done > /etc/resolv.conf
+elif [[ ! -z "$DEFAULT_GATEWAY" ]]; then
+    echo "Warning: DNS_SERVERS is not set. Set it to prevent DNS lookups from bypassing $DEFAULT_GATEWAY"
 fi
 
 if [[ ! -z "$DEFAULT_GATEWAY" ]]; then
