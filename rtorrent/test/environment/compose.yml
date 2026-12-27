@@ -1,0 +1,17 @@
+name: rtorrent-test
+
+services:
+  rtorrent:
+    image: ${IMAGE}
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+    volumes:
+      - data:/data
+    healthcheck:
+      test: test -S /data/rtorrent.sock
+      interval: 1s
+      retries: 30
+
+volumes:
+  data:

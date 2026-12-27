@@ -43,7 +43,6 @@ RUN wget -O /tmp/rtorrent.tar.gz "https://github.com/rakshasa/rtorrent/archive/r
 # Final stage/image (minimal rtorrent runtime)
 FROM alpine:3.25.1
 
-ENV USER=rtorrent
 ENV PUID=1000
 ENV PGID=1000
 ENV INCOMING_PORT=50000
@@ -68,17 +67,6 @@ RUN apk add --no-cache \
 # Create volumes/directories with correct ownerships
 RUN mkdir "/data" && chown "$PUID":"$PGID" "/data"
 VOLUME [ "/data" ]
-
-# Create rTorrent user
-RUN addgroup --gid "$PGID" "$USER" \
-    && adduser \
-    --disabled-password \
-    --gecos "" \
-    --home "/data" \
-    --ingroup "$USER" \
-    --no-create-home \
-    --uid "$PUID" \
-    "$USER"
 
 COPY rtorrent.rc /etc/rtorrent/rtorrent.rc
 COPY entrypoint.sh /run/entrypoint.sh

@@ -37,7 +37,14 @@ else
     sed -i "$ a network.listen.port.set = $INCOMING_PORT" /data/rtorrent.rc
 fi
 
-chown "$PUID":"$PGID" /data/rtorrent.rc
+chown "$PUID:$PGID" /data /data/rtorrent.rc
 
-echo "Starting rTorrent as user: $USER"
-exec su-exec "$USER" rtorrent -o import=/data/rtorrent.rc -o system.daemon.set=true
+# Take over the files of an existing setup, in case PUID or PGID has changed
+# The downloads themselves are not changed, since there can be a lot of them
+if [ -d /data/session ]; then
+    chown "$PUID:$PGID" /data/downloads
+    chown -R "$PUID:$PGID" /data/log /data/session /data/watch
+fi
+
+echo "Starting rTorrent as $PUID:$PGID"
+exec su-exec "$PUID:$PGID" rtorrent -o import=/data/rtorrent.rc -o system.daemon.set=true

@@ -121,7 +121,6 @@ They are not used by rTorrent, which has its own `DNS_SERVERS` variable.
 ### Image
 * `ghcr.io/lupusbytes/rtorrent`
 ### Environment variables
-* `USER`: The username inside the container (default `rtorrent`)
 * `PUID`: rTorrent user id (default `1000`)
 * `PGID`: rTorrent group id (default `1000`)
 * `INCOMING_PORT`: Port number for incoming connections (`network.port_range.set`, default `50000`)
