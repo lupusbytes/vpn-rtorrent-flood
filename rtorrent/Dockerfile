@@ -70,4 +70,8 @@ VOLUME [ "/data" ]
 
 COPY rtorrent.rc /etc/rtorrent/rtorrent.rc
 COPY entrypoint.sh /run/entrypoint.sh
+
+# Healthy when rTorrent listens for incoming connections. Checks every second during startup, and then every 30 seconds.
+HEALTHCHECK --start-period=30s --start-interval=1s CMD netstat -ltn | grep -q ":$INCOMING_PORT "
+
 ENTRYPOINT ["/sbin/tini", "--", "/run/entrypoint.sh"]

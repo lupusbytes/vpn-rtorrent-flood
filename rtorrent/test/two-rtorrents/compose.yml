@@ -9,10 +9,6 @@ x-rtorrent: &rtorrent
     - |
       sed -i "s/watch_start, 10, 10/watch_start, 1, 1/" /etc/rtorrent/rtorrent.rc
       exec /run/entrypoint.sh
-  healthcheck:
-    test: test -S /data/rtorrent.sock
-    interval: 1s
-    retries: 30
 
 services:
   uploader:
