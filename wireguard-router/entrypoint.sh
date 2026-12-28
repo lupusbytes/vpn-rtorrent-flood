@@ -20,7 +20,7 @@ iptables --policy FORWARD DROP
 iptables --append FORWARD --out-interface $WG_IF -j ACCEPT
 iptables --append FORWARD --in-interface $WG_IF -j ACCEPT
 
-echo "Starting Wireguard $WG_IF"
+echo "Starting Wireguard interface $WG_IF"
 wg-quick up $WG_IF
 
 echo 'Enabling source NAT'
