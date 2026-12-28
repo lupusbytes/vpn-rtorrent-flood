@@ -35,6 +35,24 @@ if grep -q "^network\.port_range\.set" /data/rtorrent.rc; then
     sed -i "s/^network\.port_range\.set[[:space:]]*=[[:space:]]*\([0-9]*\)-\([0-9]*\)[[:space:]]*$/network.listen.port.set = \1/g" /data/rtorrent.rc
 fi
 
+# Log levels that rTorrent doesn't accept, and what they are replaced with
+old_log='^([[:space:]]*log\.add_output[[:space:]]*=[[:space:]]*)"?'
+if grep -qE "$old_log(critical|error|warn|notice|info|debug|storage|(storage|torrent)_(critical|error|warn|notice|info))\"?[[:space:]]*," /data/rtorrent.rc; then
+    echo "Migrating log.add_output to the new log levels"
+    sed -i -E \
+        -e "s/$old_log(critical|error|warn)\"?([[:space:]]*,.*)/\1\"errors\"\3\n\1\"torrent_events\"\3/" \
+        -e "s/$old_log(notice|info)\"?([[:space:]]*,.*)/\1\"errors\"\3\n\1\"events\"\3\n\1\"torrent_events\"\3/" \
+        -e "s/$old_log(debug)\"?([[:space:]]*,.*)/\1\"errors\"\3\n\1\"events\"\3\n\1\"debug_trace\"\3\n\1\"torrent_events\"\3/" \
+        -e "s/$old_log(torrent_(critical|error|warn|notice|info))\"?([[:space:]]*,.*)/\1\"torrent_events\"\4/" \
+        -e "s/$old_log(storage(_(critical|error|warn|notice|info))?)\"?([[:space:]]*,.*)/\1\"storage_errors\"\5\n\1\"storage_events\"\5/" \
+        /data/rtorrent.rc
+
+    # Several old levels can have the same replacement, so only keep the first of each line
+    awk '!/^[[:space:]]*log\.add_output/ || !seen[$0]++' /data/rtorrent.rc > /tmp/rtorrent.rc &&
+        cat /tmp/rtorrent.rc > /data/rtorrent.rc
+    rm -f /tmp/rtorrent.rc
+fi
+
 echo "Setting rTorrent incoming port to $INCOMING_PORT"
 grep -q "^network\.listen\.port\.set" /data/rtorrent.rc
 if [[ $? == 0 ]]; then
