@@ -1,5 +1,32 @@
 # Changelog
 
+## [3.0.0](https://github.com/lupusbytes/vpn-rtorrent-flood/compare/rtorrent@v2.1.4...rtorrent@v3.0.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* remove automatic network.port_range config migration from 2.1.0 (2026-07-21)
+* actually run rtorrent as the configured puid and pgid instead of 1000:1000
+
+### New features
+
+* add a healthcheck for rtorrent ([6281a3f](https://github.com/lupusbytes/vpn-rtorrent-flood/commit/6281a3f17f115743e2ee7adc6190207458d6598e))
+* give the configured pgid write access by default ([184fbb1](https://github.com/lupusbytes/vpn-rtorrent-flood/commit/184fbb1603bb70a725403aba9ae77c0750f97b3d))
+* warn when default_gateway is set without dns_servers ([c148d07](https://github.com/lupusbytes/vpn-rtorrent-flood/commit/c148d07aba94dd847531a777d6549b9fc2fc16bd))
+
+
+### Upgrades
+
+* **deps:** update rakshasa-rtorrent to 0.16.32 ([8d8a9b1](https://github.com/lupusbytes/vpn-rtorrent-flood/commit/8d8a9b1b15c316b49afcdcf415cb6be8edc13073))
+
+
+### Bug fixes
+
+* actually run rtorrent as the configured puid and pgid instead of 1000:1000 ([e0cca3d](https://github.com/lupusbytes/vpn-rtorrent-flood/commit/e0cca3d2bae5362bd6d7e04da0c72f03e2262d90))
+* apply incoming_port when the setting is commented out ([869f2e7](https://github.com/lupusbytes/vpn-rtorrent-flood/commit/869f2e793af4ef2aeb7022371357e9e828f86092))
+* remove automatic network.port_range config migration from 2.1.0 (2026-07-21) ([1456e21](https://github.com/lupusbytes/vpn-rtorrent-flood/commit/1456e21dee28309e410dec77afe0a7cd5071dd0f))
+* stop the container when the default gateway can't be changed ([9b1d040](https://github.com/lupusbytes/vpn-rtorrent-flood/commit/9b1d040832feb5c27afa0213770d61bf773664ff))
+
 ## [2.1.4](https://github.com/lupusbytes/vpn-rtorrent-flood/compare/rtorrent@v2.1.3...rtorrent@v2.1.4) (2026-12-26)
 
 
