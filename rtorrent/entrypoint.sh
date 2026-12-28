@@ -25,16 +25,6 @@ if [[ ! -f "/data/rtorrent.rc" ]]; then
     cp /etc/rtorrent/rtorrent.rc /data/rtorrent.rc
 fi
 
-if grep -q "^network\.port_random\.set" /data/rtorrent.rc; then
-    echo "Migrating network.port_random.set to network.listen.port.random.set"
-    sed -i "s/^network\.port_random\.set[[:space:]]*=\(.*\)$/network.listen.port.random.set =\1/g" /data/rtorrent.rc
-fi
-
-if grep -q "^network\.port_range\.set" /data/rtorrent.rc; then
-    echo "Migrating network.port_range.set to network.listen.port.set"
-    sed -i "s/^network\.port_range\.set[[:space:]]*=[[:space:]]*\([0-9]*\)-\([0-9]*\)[[:space:]]*$/network.listen.port.set = \1/g" /data/rtorrent.rc
-fi
-
 # Log levels that rTorrent doesn't accept, and what they are replaced with
 old_log='^([[:space:]]*log\.add_output[[:space:]]*=[[:space:]]*)"?'
 if grep -qE "$old_log(critical|error|warn|notice|info|debug|storage|(storage|torrent)_(critical|error|warn|notice|info))\"?[[:space:]]*," /data/rtorrent.rc; then
