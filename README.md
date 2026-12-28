@@ -40,7 +40,8 @@ services:
     container_name: rtorrent
     image: ghcr.io/lupusbytes/rtorrent:latest
     depends_on:
-      - wireguard
+      wireguard:
+        condition: service_healthy
     cap_add:
       - NET_ADMIN
     volumes:
@@ -64,7 +65,8 @@ services:
     container_name: flood
     user: "1000:1000"
     depends_on:
-      - rtorrent
+      rtorrent:
+        condition: service_healthy
     command:
       - --allowed-path /data
     volumes:
