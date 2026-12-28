@@ -11,8 +11,8 @@ docker compose up --detach --wait
 
 # Only the uploader gets the file, but both get the torrent
 docker compose cp file.txt uploader:/data/downloads/
-docker compose cp file.torrent uploader:/data/watch/start/
-docker compose cp file.torrent downloader:/data/watch/start/
+docker compose cp tracker/file.torrent uploader:/data/watch/start/
+docker compose cp tracker/file.torrent downloader:/data/watch/start/
 
 # The downloader should get the file from the uploader
 wait_for_file="until grep uploaded /data/downloads/file.txt; do sleep 1; done"
