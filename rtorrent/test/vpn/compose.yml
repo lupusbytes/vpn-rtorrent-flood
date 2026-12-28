@@ -1,0 +1,102 @@
+name: vpn-test
+
+x-wireguard: &wireguard
+  # Built here, so that changes to both images are tested together
+  build: ../../../wireguard-router
+  cap_add:
+    - NET_ADMIN
+  sysctls:
+    - net.ipv4.ip_forward=1
+    - net.ipv4.conf.all.src_valid_mark=1
+
+x-rtorrent: &rtorrent
+  image: ${IMAGE}
+  # Look for new torrents every second, instead of every 10 seconds, to make the test faster
+  entrypoint:
+    - sh
+    - -c
+    - |
+      sed -i "s/watch_start, 10, 10/watch_start, 1, 1/" /etc/rtorrent/rtorrent.rc
+      exec /run/entrypoint.sh
+
+# rtorrent - wireguard - remote-wireguard - remote-rtorrent, tracker and dns
+services:
+  rtorrent:
+    <<: *rtorrent
+    cap_add:
+      - NET_ADMIN
+    environment:
+      - DEFAULT_GATEWAY=10.203.79.2
+      - DNS_SERVERS=203.0.113.5
+    networks:
+      home:
+        ipv4_address: 10.203.79.3
+
+  wireguard:
+    <<: *wireguard
+    environment:
+      - PORTFORWARD_PORT=50000
+      - PORTFORWARD_IPADDRESS=10.203.79.3
+    volumes:
+      - ./vpn-client.conf:/etc/wireguard/wg0.conf
+    depends_on:
+      remote-wireguard:
+        condition: service_healthy
+    networks:
+      home:
+        ipv4_address: 10.203.79.2
+      isp:
+        ipv4_address: 198.51.100.2
+
+  remote-wireguard:
+    <<: *wireguard
+    volumes:
+      - ./vpn-server.conf:/etc/wireguard/wg0.conf
+    networks:
+      isp:
+        ipv4_address: 198.51.100.3
+      internet:
+        ipv4_address: 203.0.113.2
+
+  remote-rtorrent:
+    <<: *rtorrent
+    networks:
+      internet:
+        ipv4_address: 203.0.113.4
+
+  # Always gives the same answer, which depends on the test
+  tracker:
+    image: busybox:1.38
+    command: httpd -f -h /tracker
+    volumes:
+      - ./${TRACKER}:/tracker
+    networks:
+      internet:
+        ipv4_address: 203.0.113.3
+
+  # Tells rTorrent the address of the tracker
+  dns:
+    image: busybox:1.38
+    command: dnsd -c /dns.conf
+    volumes:
+      - ./dns.conf:/dns.conf
+    networks:
+      internet:
+        ipv4_address: 203.0.113.5
+
+networks:
+  home:
+    ipam:
+      config:
+        # Arbitrary private range, chosen to not overlap with common network ranges
+        - subnet: 10.203.79.0/29
+  isp:
+    ipam:
+      config:
+        # 198.51.100.0/24 is reserved for documentation (RFC 5737), and isn't routable on the internet
+        - subnet: 198.51.100.0/29
+  internet:
+    ipam:
+      config:
+        # 203.0.113.0/24 is reserved for documentation (RFC 5737), and isn't routable on the internet
+        - subnet: 203.0.113.0/29
