@@ -2,11 +2,11 @@
 ![Diagram of service communication](diagrams/service-diagram-dark-theme.png#gh-dark-mode-only)
 ![Diagram of service communication](diagrams/service-diagram-light-theme.png#gh-light-mode-only)
 
-This project aims to provide a minimalistic way to run [WireGuard](https://www.wireguard.com/), [rTorrent](https://github.com/rakshasa/rtorrent), and [Flood](https://github.com/jesec/flood) in cohesive Docker containers, with a seperation of concerns.
+This project aims to provide a minimalistic way to run [WireGuard](https://www.wireguard.com/), [rTorrent](https://github.com/rakshasa/rtorrent), and [Flood](https://github.com/jesec/flood) in cohesive Docker containers, with a separation of concerns.
 
 ## About the services
 ### Flood
-[Flood](https://github.com/jesec/flood) is a modern web interface for rTorrent. The backend is written in Node.js and the frontend in React. It comunicates with rTorrent using XMLRPC over a UNIX socket.
+[Flood](https://github.com/jesec/flood) is a modern web interface for rTorrent. The backend is written in Node.js and the frontend in React. It communicates with rTorrent using XMLRPC over a UNIX socket.
 
 ### rTorrent
 [rTorrent](https://github.com/rakshasa/rtorrent) is a lightweight and efficient BitTorrent client for Unix-like systems, known for its low resource usage and scalability. It operates in a command-line interface, is powered by the LibTorrent library, and is favored for its speed and ability to handle numerous torrents with minimal system impact.
@@ -90,7 +90,7 @@ networks:
 ### Image
 * `ghcr.io/lupusbytes/wireguard-router`
 ### Environment variables
-* `DNS_SERVERS`: Comma seperated list of DNS servers to use. (default `1.1.1.1`)
+* `DNS_SERVERS`: Comma-separated list of DNS servers to use. (default `1.1.1.1`)
 * `PORTFORWARD_PORT`: Port forward a single TCP port through the WireGuard tunnel.
 * `PORTFORWARD_IPADDRESS`: Destination IP address of `PORTFORWARD_PORT`.
 
@@ -98,7 +98,7 @@ networks:
 * `/etc/wireguard/wg0.conf`: Required wireguard config for the router to use.
 
 ### Permissions
-When running a container based on this image, the follow system capabilities are nescessary:
+When running a container based on this image, the following system capabilities are necessary:
 - `NET_ADMIN`
 - `--sysctl net.ipv4.ip_forward=1`
 - `--sysctl net.ipv4.conf.all.src_valid_mark=1`
@@ -123,13 +123,13 @@ They are not used by rTorrent, which has its own `DNS_SERVERS` variable.
 * `PGID`: rTorrent group id (default `1000`)
 * `INCOMING_PORT`: Port number for incoming connections (`network.listen.port.set`, default `50000`)
 * `DEFAULT_GATEWAY`: Allows for overriding the default gateway. Intended to be used for redirecting traffic to a VPN gateway.
-* `DNS_SERVERS`: Comma seperated list of DNS servers to use.
+* `DNS_SERVERS`: Comma-separated list of DNS servers to use.
 
 ### Volumes
 * `/data`: location for `downloads`, `log`, `session`, `watch`, `rtorrent.rc` and `rtorrent.sock`
 
 ### Permissions
-When running a container based on this image, the follow system capabilities are nescessary:
+When running a container based on this image, the following system capabilities are necessary:
 * `NET_ADMIN`
 
 ### Note
