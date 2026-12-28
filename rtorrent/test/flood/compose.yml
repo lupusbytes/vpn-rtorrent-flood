@@ -1,0 +1,27 @@
+name: flood-test
+
+# Uses the same rTorrents and tracker as the upload test
+include:
+  - ../two-rtorrents/compose.yml
+
+services:
+  # Controls the downloader
+  flood:
+    image: jesec/flood:master
+    command: --auth=none --rtsocket=/data/rtorrent.sock
+    # The same user as rTorrent, to have access to its socket
+    user: 1000:1000
+    environment:
+      - HOME=/tmp
+    volumes_from:
+      - downloader
+    depends_on:
+      downloader:
+        condition: service_healthy
+    healthcheck:
+      test: wget -q -O /dev/null http://127.0.0.1:3000
+      interval: 1s
+      retries: 30
+    networks:
+      testnet:
+        ipv4_address: 10.203.78.5
