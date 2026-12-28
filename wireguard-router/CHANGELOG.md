@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.6.0](https://github.com/lupusbytes/vpn-rtorrent-flood/compare/wireguard-router@v1.5.16...wireguard-router@v1.6.0) (2026-12-28)
+
+
+### New features
+
+* add a healthcheck for the wireguard tunnel ([dd145c9](https://github.com/lupusbytes/vpn-rtorrent-flood/commit/dd145c9ec54858c2c93f291d2906b78ba1c92d52))
+* use the docker host's dns when dns_servers env variable is empty ([77384e9](https://github.com/lupusbytes/vpn-rtorrent-flood/commit/77384e90a000882f3c91c1b732073be1ff1a2fb9))
+
+
+### Bug fixes
+
+* block traffic outside the tunnel, preventing leaks ([10380fa](https://github.com/lupusbytes/vpn-rtorrent-flood/commit/10380fad57c5602a8dc35c29434a759ec8644172))
+* ignore dns settings from the wireguard config instead of crashing ([91427dc](https://github.com/lupusbytes/vpn-rtorrent-flood/commit/91427dcbda7d439eccf0bdc0740c7215c37c2048))
+* output the name of the wg interface on startup ([a9df95e](https://github.com/lupusbytes/vpn-rtorrent-flood/commit/a9df95e4e35b58c77f4fe33231fe55d5152343e0))
+* remove incorrect (and harmless) volume declaration for the wireguard config ([a42a0e6](https://github.com/lupusbytes/vpn-rtorrent-flood/commit/a42a0e6dbe146cfaad86e0675ee3cd3592ac7b9d))
+* stop the container when the tunnel fails to start ([55c849c](https://github.com/lupusbytes/vpn-rtorrent-flood/commit/55c849c026de705ab9d27e7341eca1d426179ad9))
+
 ## [1.5.16](https://github.com/lupusbytes/vpn-rtorrent-flood/compare/wireguard-router@v1.5.15...wireguard-router@v1.5.16) (2026-12-26)
 
 
