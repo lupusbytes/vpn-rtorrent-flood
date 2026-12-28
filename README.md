@@ -141,3 +141,6 @@ When overriding the `DEFAULT_GATEWAY`, also set `DNS_SERVERS` to a DNS server th
 ### Image
 * `jesec/flood`
 #### Please refer to the docker compose example or [jesec/flood](https://github.com/jesec/flood)
+
+## License
+Copyright (c) 2023 lupusbytes, licensed under the [GPL-2.0](LICENSE).
