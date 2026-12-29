@@ -1,7 +1,7 @@
 FROM alpine:3.25.1 AS build
 # Also used for libtorrent, which is released together with rTorrent under the same version number
 # renovate: datasource=github-tags depName=rakshasa/rtorrent extractVersion=^v(?<version>.*)$
-ARG RTORRENT_VERSION=0.16.32
+ARG RTORRENT_VERSION=0.16.33
 
 RUN apk add --no-cache \
     autoconf \
