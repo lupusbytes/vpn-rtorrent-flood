@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://github.com/lupusbytes/vpn-rtorrent-flood/compare/rtorrent@v3.0.0...rtorrent@v3.0.1) (2027-01-01)
+
+
+### Upgrades
+
+* **deps:** update dependency rakshasa/rtorrent to v0.16.33 ([fea3c58](https://github.com/lupusbytes/vpn-rtorrent-flood/commit/fea3c58dc91b278564712df5a9c83f230ec631b2))
+
 ## [3.0.0](https://github.com/lupusbytes/vpn-rtorrent-flood/compare/rtorrent@v2.1.4...rtorrent@v3.0.0) (2026-12-28)
 
 
